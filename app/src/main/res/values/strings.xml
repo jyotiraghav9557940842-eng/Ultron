@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">AJ ULTRON</string>
+    <string name="accessibility_service_label">AJ ULTRON Phone Control</string>
+    <string name="accessibility_service_description">Allows AJ ULTRON to inspect the current screen and perform safe user-requested taps, scrolls, and navigation actions (Back, Home, Recents). Banking, payment, wallet, authenticator, and password-manager apps are strictly blocked. Passwords, PINs, CVVs, and card numbers are never read or entered.</string>
+    <string name="notification_channel_name">AJ ULTRON Assistant Service</string>
+    <string name="notification_channel_desc">Keeps AJ ULTRON voice listening and live conversations responsive.</string>
+</resources>
