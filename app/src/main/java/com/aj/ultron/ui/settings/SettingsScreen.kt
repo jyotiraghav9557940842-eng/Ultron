@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -62,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -84,6 +86,8 @@ import com.aj.ultron.ui.theme.ErrorCrimson
 import com.aj.ultron.ui.theme.OnlineEmerald
 import com.aj.ultron.ui.theme.UltronThemeTokens
 import com.aj.ultron.ui.theme.WarningAmber
+import com.aj.ultron.ui.theme.paletteForPreset
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(
@@ -95,6 +99,7 @@ fun SettingsScreen(
     onSelectModel: (LiveModelOption) -> Unit,
     onSelectVoice: (UltronVoice) -> Unit,
     onPreviewVoice: (UltronVoice) -> Unit,
+    onVoiceVolumeChange: (Int) -> Unit,
     onToggleWakeWord: (Boolean) -> Unit,
     onDownloadWakeModel: () -> Unit,
     onSelectTheme: (UltronThemePreset) -> Unit,
@@ -368,6 +373,63 @@ fun SettingsScreen(
                             }
                         }
                     }
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider(color = palette.borderSubtle)
+                    Spacer(Modifier.height(12.dp))
+
+                    // Voice Volume Boost Slider (50% - 250%, default 180%)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = null,
+                                tint = palette.primaryAccent,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "Voice Volume",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = palette.iceAccent
+                            )
+                        }
+                        StatusBadge(
+                            text = "${uiState.settings.voiceVolumePercent}%",
+                            active = uiState.settings.voiceVolumePercent >= 100,
+                            activeColor = palette.primaryAccent
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Loud media speaker boost with soft-knee limiter (50%–250%, default 180%)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary
+                    )
+                    Slider(
+                        value = uiState.settings.voiceVolumePercent.toFloat(),
+                        onValueChange = { raw ->
+                            val snapped = ((raw / 5f).roundToInt() * 5).coerceIn(50, 250)
+                            onVoiceVolumeChange(snapped)
+                        },
+                        valueRange = 50f..250f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = palette.primaryAccent,
+                            activeTrackColor = palette.primaryAccent,
+                            inactiveTrackColor = palette.surface
+                        )
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("50%", style = MaterialTheme.typography.labelSmall, color = palette.textSecondary)
+                        Text("180% Default", style = MaterialTheme.typography.labelSmall, color = palette.primaryAccent)
+                        Text("250%", style = MaterialTheme.typography.labelSmall, color = palette.textSecondary)
+                    }
                 }
 
                 // 3. Offline Wake Word (Vosk)
@@ -451,18 +513,92 @@ fun SettingsScreen(
                     }
                 }
 
-                // 4. Theme Selection
+                // 4. UI Theme (15 Futuristic Themes with live preview circles)
                 HolographicGlassCard {
-                    SectionHeader(Icons.Rounded.Palette, "4. Theme Selection", "Instant futuristic color palette")
+                    SectionHeader(
+                        Icons.Rounded.Palette,
+                        "4. UI Theme",
+                        "Selected: ${uiState.settings.themePreset.displayName} (15 themes)"
+                    )
                     Spacer(Modifier.height(10.dp))
-                    UltronThemePreset.entries.forEach { preset ->
-                        SelectableOptionRow(
-                            title = preset.displayName,
-                            subtitle = preset.description,
-                            selected = uiState.settings.themePreset == preset,
-                            onClick = { onSelectTheme(preset) }
-                        )
-                        Spacer(Modifier.height(6.dp))
+                    UltronThemePreset.entries.forEachIndexed { index, preset ->
+                        val previewPalette = paletteForPreset(preset)
+                        val isSelected = uiState.settings.themePreset == preset
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 3.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(
+                                    if (isSelected) previewPalette.primaryAccent.copy(alpha = 0.14f)
+                                    else Color.White.copy(alpha = 0.03f)
+                                )
+                                .border(
+                                    width = if (isSelected) 1.4.dp else 1.dp,
+                                    color = if (isSelected) previewPalette.primaryAccent.copy(alpha = 0.85f)
+                                    else palette.borderSubtle,
+                                    shape = RoundedCornerShape(14.dp)
+                                )
+                                .clickable { onSelectTheme(preset) }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // Preview Circle showing theme background + primary/secondary gradient
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .background(previewPalette.background)
+                                    .border(
+                                        width = 2.5.dp,
+                                        brush = Brush.linearGradient(
+                                            listOf(
+                                                previewPalette.primaryAccent,
+                                                previewPalette.secondaryAccent
+                                            )
+                                        ),
+                                        shape = CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(14.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            Brush.radialGradient(
+                                                listOf(
+                                                    previewPalette.iceAccent,
+                                                    previewPalette.primaryAccent,
+                                                    previewPalette.secondaryAccent.copy(alpha = 0.65f)
+                                                )
+                                            )
+                                        )
+                                )
+                            }
+
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "${index + 1}. ${preset.displayName}",
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                    ),
+                                    color = if (isSelected) previewPalette.iceAccent else palette.textPrimary
+                                )
+                                Text(
+                                    text = preset.description,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.textSecondary
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = if (isSelected) "Selected theme" else null,
+                                tint = if (isSelected) previewPalette.primaryAccent else palette.textSecondary.copy(alpha = 0.25f),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
 

@@ -105,6 +105,7 @@ class UltronSessionController(context: Context) {
     private fun observeSettings() {
         scope.launch {
             preferences.settings.collect { settings ->
+                audioPlayer.setVolumeGainPercent(settings.voiceVolumePercent)
                 _uiState.update {
                     it.copy(
                         settings = settings,
@@ -713,6 +714,11 @@ class UltronSessionController(context: Context) {
     fun setLanguage(language: AssistantLanguage) = preferences.setLanguage(language)
     fun setResponseStyle(style: ResponseStyle) = preferences.setResponseStyle(style)
     fun setLiveModel(model: LiveModelOption) = preferences.setLiveModel(model)
+    fun setVoiceVolumePercent(percent: Int) {
+        val clamped = percent.coerceIn(50, 250)
+        audioPlayer.setVolumeGainPercent(clamped)
+        preferences.setVoiceVolumePercent(clamped)
+    }
     fun setAutoReconnect(enabled: Boolean) = preferences.setAutoReconnect(enabled)
     fun setSilenceTimeout(seconds: Int) = preferences.setSilenceTimeout(seconds)
     fun setSaveHistory(enabled: Boolean) = preferences.setSaveHistory(enabled)

@@ -9,7 +9,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.aj.ultron.data.UltronThemePreset
 
 private val LocalUltronPalette = staticCompositionLocalOf {
-    paletteForPreset(UltronThemePreset.CYBER_CYAN)
+    paletteForPreset(UltronThemePreset.ULTRON_BLUE)
 }
 
 object UltronThemeTokens {
@@ -21,7 +21,7 @@ object UltronThemeTokens {
 
 @Composable
 fun UltronTheme(
-    preset: UltronThemePreset = UltronThemePreset.CYBER_CYAN,
+    preset: UltronThemePreset = UltronThemePreset.ULTRON_BLUE,
     content: @Composable () -> Unit
 ) {
     val palette = paletteForPreset(preset)

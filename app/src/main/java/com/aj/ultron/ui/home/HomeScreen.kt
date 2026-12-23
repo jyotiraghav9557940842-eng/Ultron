@@ -521,7 +521,7 @@ private fun PrimaryMicButton(
                         if (isActive) {
                             listOf(palette.primaryAccent, palette.secondaryAccent)
                         } else {
-                            listOf(palette.surfaceGlass, Color(0xFF10203A))
+                            listOf(palette.surfaceGlass, palette.surface)
                         }
                     )
                 )

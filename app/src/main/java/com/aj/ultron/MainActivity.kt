@@ -103,6 +103,7 @@ class MainActivity : ComponentActivity() {
                             onSelectModel = controller::setLiveModel,
                             onSelectVoice = controller::selectVoice,
                             onPreviewVoice = controller::previewVoice,
+                            onVoiceVolumeChange = controller::setVoiceVolumePercent,
                             onToggleWakeWord = { enabled ->
                                 if (enabled && !controller.permissionManager.hasMicrophonePermission()) {
                                     micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)

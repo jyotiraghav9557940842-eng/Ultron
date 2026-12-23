@@ -37,7 +37,9 @@ class VoicePreviewPlayer {
         }
 
         val client = GeminiLiveClient()
-        val player = PcmAudioPlayer()
+        val player = PcmAudioPlayer().apply {
+            setVolumeGainPercent(baseSettings.voiceVolumePercent)
+        }
         previewClient = client
         previewPlayer = player
 

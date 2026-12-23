@@ -46,13 +46,29 @@ enum class UltronThemePreset(
     val displayName: String,
     val description: String
 ) {
-    CYBER_CYAN("cyber_cyan", "Cyber Cyan", "Electric cyan & ultraviolet neural core"),
-    ULTRAVIOLET_MATRIX("violet_matrix", "Ultraviolet Core", "Deep violet reactor with ice-cyan rim"),
-    ICE_STEALTH("ice_stealth", "Ice Stealth", "Minimal cryo-white & pale cyan telemetry");
+    ULTRON_BLUE("ultron_blue", "Ultron Blue", "Electric cyan & ultraviolet neural core"),
+    IRON_MAN_RED_GOLD("iron_man_red_gold", "Iron Man Red Gold", "Arc-reactor gold & hot-rod crimson armor"),
+    HULK_GREEN("hulk_green", "Hulk Green", "Gamma emerald & radioactive lime surge"),
+    THANOS_PURPLE("thanos_purple", "Thanos Purple", "Titan royal purple & infinity gold glow"),
+    CAPTAIN_AMERICA_BLUE_RED("captain_america_blue_red", "Captain America Blue Red", "Vibranium blue & heroic shield crimson"),
+    THOR_LIGHTNING("thor_lightning", "Thor Lightning", "Asgardian thunder cyan & storm electric blue"),
+    BLACK_PANTHER_VIOLET("black_panther_violet", "Black Panther Violet", "Kinetic vibranium violet & stealth silver"),
+    SPIDER_MAN_RED_BLUE("spider_man_red_blue", "Spider-Man Red Blue", "Web-slinger crimson & midnight suit blue"),
+    DOCTOR_STRANGE_ORANGE("doctor_strange_orange", "Doctor Strange Orange", "Mystic eldritch orange & sanctum gold"),
+    LOKI_EMERALD("loki_emerald", "Loki Emerald", "Enchanted emerald green & Asgard gold"),
+    CYBERPUNK_PINK("cyberpunk_pink", "Cyberpunk Pink", "Neon magenta & hyper-cyan night city"),
+    MATRIX_GREEN("matrix_green", "Matrix Green", "Digital terminal green on pure void black"),
+    LAVA_FIRE("lava_fire", "Lava Fire", "Magma ember orange & molten amber flare"),
+    ICE_FROST("ice_frost", "Ice Frost", "Cryo ice white & glacier sky blue"),
+    PURE_GOLD("pure_gold", "Pure Gold", "Liquid 24K gold & warm champagne telemetry");
 
     companion object {
-        fun fromId(id: String?): UltronThemePreset =
-            entries.firstOrNull { it.id == id } ?: CYBER_CYAN
+        fun fromId(id: String?): UltronThemePreset = when (id) {
+            "cyber_cyan" -> ULTRON_BLUE
+            "violet_matrix" -> BLACK_PANTHER_VIOLET
+            "ice_stealth" -> ICE_FROST
+            else -> entries.firstOrNull { it.id == id } ?: ULTRON_BLUE
+        }
     }
 }
 
@@ -106,10 +122,11 @@ enum class WakeWordState(val label: String) {
 data class AppSettings(
     val selectedVoice: UltronVoice = UltronVoice.KORE,
     val wakeWordEnabled: Boolean = false,
-    val themePreset: UltronThemePreset = UltronThemePreset.CYBER_CYAN,
+    val themePreset: UltronThemePreset = UltronThemePreset.ULTRON_BLUE,
     val language: AssistantLanguage = AssistantLanguage.AUTO,
     val responseStyle: ResponseStyle = ResponseStyle.CONCISE,
     val liveModel: LiveModelOption = LiveModelOption.GEMINI_4_LIVE,
+    val voiceVolumePercent: Int = 180,
     val autoReconnect: Boolean = true,
     val silenceTimeoutSeconds: Int = 90,
     val saveHistory: Boolean = true,

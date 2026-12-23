@@ -27,10 +27,11 @@ class PreferencesRepository(context: Context) {
         return AppSettings(
             selectedVoice = UltronVoice.fromId(prefs.getString(KEY_VOICE, UltronVoice.KORE.voiceId)),
             wakeWordEnabled = prefs.getBoolean(KEY_WAKE_WORD, false),
-            themePreset = UltronThemePreset.fromId(prefs.getString(KEY_THEME, UltronThemePreset.CYBER_CYAN.id)),
+            themePreset = UltronThemePreset.fromId(prefs.getString(KEY_THEME, UltronThemePreset.ULTRON_BLUE.id)),
             language = AssistantLanguage.fromId(prefs.getString(KEY_LANGUAGE, AssistantLanguage.AUTO.id)),
             responseStyle = ResponseStyle.fromId(prefs.getString(KEY_RESPONSE_STYLE, ResponseStyle.CONCISE.id)),
             liveModel = LiveModelOption.fromId(prefs.getString(KEY_LIVE_MODEL, LiveModelOption.GEMINI_4_LIVE.modelId)),
+            voiceVolumePercent = prefs.getInt(KEY_VOICE_VOLUME, DEFAULT_VOICE_VOLUME_PERCENT).coerceIn(50, 250),
             autoReconnect = prefs.getBoolean(KEY_AUTO_RECONNECT, true),
             silenceTimeoutSeconds = prefs.getInt(KEY_SILENCE_TIMEOUT, 90).coerceIn(30, 300),
             saveHistory = prefs.getBoolean(KEY_SAVE_HISTORY, true),
@@ -49,6 +50,7 @@ class PreferencesRepository(context: Context) {
             .putString(KEY_LANGUAGE, updated.language.id)
             .putString(KEY_RESPONSE_STYLE, updated.responseStyle.id)
             .putString(KEY_LIVE_MODEL, updated.liveModel.modelId)
+            .putInt(KEY_VOICE_VOLUME, updated.voiceVolumePercent.coerceIn(50, 250))
             .putBoolean(KEY_AUTO_RECONNECT, updated.autoReconnect)
             .putInt(KEY_SILENCE_TIMEOUT, updated.silenceTimeoutSeconds)
             .putBoolean(KEY_SAVE_HISTORY, updated.saveHistory)
@@ -67,6 +69,7 @@ class PreferencesRepository(context: Context) {
     fun setLanguage(language: AssistantLanguage) = updateSettings { it.copy(language = language) }
     fun setResponseStyle(style: ResponseStyle) = updateSettings { it.copy(responseStyle = style) }
     fun setLiveModel(model: LiveModelOption) = updateSettings { it.copy(liveModel = model) }
+    fun setVoiceVolumePercent(percent: Int) = updateSettings { it.copy(voiceVolumePercent = percent.coerceIn(50, 250)) }
     fun setAutoReconnect(enabled: Boolean) = updateSettings { it.copy(autoReconnect = enabled) }
     fun setSilenceTimeout(seconds: Int) = updateSettings { it.copy(silenceTimeoutSeconds = seconds.coerceIn(30, 300)) }
     fun setSaveHistory(enabled: Boolean) = updateSettings { it.copy(saveHistory = enabled) }
@@ -106,6 +109,8 @@ class PreferencesRepository(context: Context) {
         private const val KEY_LANGUAGE = "assistant_language"
         private const val KEY_RESPONSE_STYLE = "response_style"
         private const val KEY_LIVE_MODEL = "live_model"
+        private const val KEY_VOICE_VOLUME = "voice_volume_percent"
+        private const val DEFAULT_VOICE_VOLUME_PERCENT = 180
         private const val KEY_AUTO_RECONNECT = "auto_reconnect"
         private const val KEY_SILENCE_TIMEOUT = "silence_timeout_sec"
         private const val KEY_SAVE_HISTORY = "save_history"
